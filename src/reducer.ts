@@ -159,7 +159,10 @@ function createTasks(state: TodoState, params: TodoParams, at: string): Mutation
     };
   });
   const next = { tasks: [...state.tasks, ...created], nextId: state.nextId + created.length };
-  return result(next, state, created.map((task) => task.id), created.length === 1 ? `Created #${created[0]!.id}` : `Created ${created.length} tasks`, "pending");
+  const message = created.length === 1
+    ? `Created #${created[0]!.id}`
+    : `Created ${created.length} tasks:\n${created.map((task) => `#${task.id} ${task.subject}`).join("\n")}`;
+  return result(next, state, created.map((task) => task.id), message, "pending");
 }
 
 function unresolvedDependencies(state: TodoState, task: Task): number[] {

@@ -8,9 +8,9 @@ import type { TodoToolOutput } from "../src/types.ts";
 import { createHost } from "./host.ts";
 import type { TestHost } from "./host.ts";
 
-async function execute(host: TestHost, params: Record<string, unknown>): Promise<{ details: TodoToolOutput }> {
+async function execute(host: TestHost, params: Record<string, unknown>): Promise<{ details: TodoToolOutput; content: Array<{ text: string }> }> {
   const tool = host.tools.get("todo") as unknown as {
-    execute: (id: string, params: never, signal: undefined, update: undefined, ctx: never) => Promise<{ details: TodoToolOutput }>;
+    execute: (id: string, params: never, signal: undefined, update: undefined, ctx: never) => Promise<{ details: TodoToolOutput; content: Array<{ text: string }> }>;
   };
   return tool.execute("call-1", params as never, undefined, undefined, host.ctx as never);
 }
@@ -87,6 +87,7 @@ describe("tool and journal integration", () => {
     };
     const result = await execute(host, prepareTodoArguments(raw) as unknown as Record<string, unknown>);
     assert.deepEqual(result.details.ids, [16, 17, 18]);
+    assert.equal(result.content[0]?.text, "Created 3 tasks:\n#16 Audit engine\n#17 Audit host\n#18 Develop proof");
     const state = getSessionState(host.ctx as never);
     assert.deepEqual(state.tasks.slice(15).map((task) => task.subject), ["Audit engine", "Audit host", "Develop proof"]);
     assert.deepEqual(state.tasks[17]?.blockedBy, [16, 17]);

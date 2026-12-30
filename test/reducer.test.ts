@@ -69,6 +69,16 @@ describe("create and update validation", () => {
     assert.equal(state.tasks[1]?.owner, "worker");
   });
 
+  it("reports each assigned ID and subject when appending a batch", () => {
+    const initial = mutate(createEmptyState(), { action: "create", subject: "Existing" });
+    const created = applyMutation(initial, {
+      action: "create",
+      tasks: [{ subject: "First" }, { subject: "Second" }],
+    }, at());
+    assert.equal(created.message, "Created 2 tasks:\n#2 First\n#3 Second");
+    assert.deepEqual(created.ids, [2, 3]);
+  });
+
   it("accepts earlier batch dependencies and rejects forward references without mutation", () => {
     const initial = createEmptyState();
     const state = applyMutation(
